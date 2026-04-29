@@ -1,0 +1,141 @@
+requirements_analysis:
+  description: >
+    Analyze the following user request and produce a comprehensive technical specification:
+
+    USER REQUEST:
+    {user_input}
+
+    Your output MUST include ALL of the following sections:
+
+    ## 1. PROJECT OVERVIEW
+    - Project name and description
+    - Target users and use cases
+    - Core value proposition
+
+    ## 2. TECH STACK RECOMMENDATION
+    - Frontend framework and libraries
+    - Backend framework and libraries  
+    - Database choice with justification
+    - Additional tools (auth, storage, etc.)
+
+    ## 3. FEATURE LIST
+    - Core features (MVP)
+    - Nice-to-have features (v2)
+    - Each feature with user story format
+
+    ## 4. DATABASE SCHEMA
+    - All tables/collections with fields
+    - Data types and constraints
+    - Relationships and indexes
+    - Write actual SQL CREATE TABLE or schema definitions
+
+    ## 5. API ENDPOINTS
+    - RESTful API design
+    - Each endpoint: method, path, request body, response, auth requirement
+    - Group by resource/module
+
+    ## 6. PROJECT STRUCTURE
+    - Complete directory tree
+    - Description of each file's purpose
+    - Follow conventions of the chosen framework
+
+    ## 7. UI/UX SPECIFICATION
+    - Key pages/screens
+    - Navigation flow
+    - Component hierarchy
+    - Design guidelines (colors, typography)
+
+    Be extremely detailed. The developer should be able to build the entire 
+    application from this spec alone without asking any questions.
+  expected_output: >
+    A comprehensive Technical Specification Document in Markdown format containing 
+    all 7 sections listed above. The document should be detailed enough that a 
+    developer can build the complete application without any additional clarification.
+    Save this document as 'SPEC.md' in the output directory.
+  agent: business_analyst
+  human_input: true
+  output_file: "SPEC.md"
+
+application_development:
+  description: >
+    Build the complete application based on the approved technical specification.
+    
+    IMPORTANT RULES:
+    1. Create EVERY file specified in the project structure
+    2. Write COMPLETE, FUNCTIONAL code — no placeholders, no TODOs, no "implement later"
+    3. Include all imports, configurations, and dependencies
+    4. Frontend must be visually premium: dark mode, gradients, animations, modern fonts
+    5. Backend must include proper error handling, validation, and security
+    6. Include a README.md with setup instructions
+    7. Include package.json / requirements.txt with all dependencies
+    8. All files must be saved to the output directory: {output_dir}
+
+    TECHNICAL SPECIFICATION:
+    {spec_content}
+
+    Generate every single file. Write production-ready code. The application must
+    work out of the box after installing dependencies.
+  expected_output: >
+    A complete, fully-functional application codebase with all files written to 
+    the output directory. Every file must contain real, working code — not stubs 
+    or placeholders. The application should be ready to run after `npm install` 
+    or `pip install -r requirements.txt`.
+  agent: fullstack_developer
+  human_input: true
+  context:
+    - requirements_analysis
+
+quality_assurance:
+  description: >
+    Perform a comprehensive quality assurance review of the generated codebase.
+    
+    Review the codebase in: {output_dir}
+    Against the specification in: SPEC.md
+
+    Your review MUST cover:
+
+    ## 1. SPECIFICATION COMPLIANCE
+    - Check every feature in the spec is implemented
+    - Verify database schema matches spec
+    - Verify API endpoints match spec
+    - Rate compliance: 0-100%
+
+    ## 2. CODE QUALITY REVIEW
+    - Code organization and structure
+    - Naming conventions
+    - DRY principle adherence
+    - Error handling completeness
+    - Code documentation
+
+    ## 3. SECURITY AUDIT
+    - Input validation
+    - SQL injection prevention
+    - XSS prevention
+    - Authentication/authorization
+    - Environment variable usage (no hardcoded secrets)
+
+    ## 4. BUG REPORT
+    - List all bugs found with severity (Critical/High/Medium/Low)
+    - Include file path, line number, description, and suggested fix
+
+    ## 5. TEST RESULTS
+    - Write and run basic tests if possible
+    - Report pass/fail results
+
+    ## 6. OVERALL QUALITY SCORE
+    - Rate 0-100 with breakdown by category
+    - List top 3 strengths
+    - List top 3 areas for improvement
+    - Final recommendation: PASS / NEEDS REVISION / FAIL
+
+    Save the QA report as 'QA_REPORT.md' in the output directory.
+  expected_output: >
+    A comprehensive QA Report in Markdown format covering all 6 sections. 
+    The report must include specific file references, line numbers for bugs, 
+    and actionable recommendations. Save as 'QA_REPORT.md' in the output directory.
+  agent: qa_engineer
+  human_input: true
+  context:
+    - requirements_analysis
+    - application_development
+  output_file: "QA_REPORT.md"

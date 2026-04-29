@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Dev Team — AI-Powered Development</title>
+    <meta name="description" content="Multi-agent AI system that builds applications from natural language descriptions">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- ═══ Background Effects ═══ -->
+    <div class="bg-effects">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- ═══ Top Navigation ═══ -->
+    <nav class="top-nav" id="topNav">
+        <div class="nav-brand">
+            <div class="brand-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <span class="brand-text">Agentic<span class="brand-accent">Dev</span></span>
+        </div>
+        <div class="nav-metrics" id="navMetrics">
+            <div class="metric-item" title="Prompt Tokens">
+                <span class="metric-label">P:</span>
+                <span class="metric-value" id="promptTokens">0</span>
+            </div>
+            <div class="metric-item" title="Completion Tokens">
+                <span class="metric-label">C:</span>
+                <span class="metric-value" id="completionTokens">0</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item total" title="Total Tokens Used">
+                <span class="metric-icon">🪙</span>
+                <span class="metric-value" id="totalTokens">0</span>
+            </div>
+        </div>
+        <div class="nav-status" id="navStatus">
+            <span class="status-dot"></span>
+            <span class="status-text">Ready</span>
+        </div>
+    </nav>
+
+    <!-- ═══ Main Container ═══ -->
+    <main class="container">
+        <!-- ─── Landing / Input Section ─── -->
+        <section class="hero-section" id="heroSection">
+            <div class="hero-content">
+                <div class="hero-badge">AI-Powered Development Team</div>
+                <h1 class="hero-title">
+                    Describe your app.<br>
+                    <span class="gradient-text">We build it.</span>
+                </h1>
+                <p class="hero-subtitle">
+                    3 AI agents collaborate as Analyst, Developer, and QA Engineer 
+                    to transform your idea into a complete, tested application.
+                </p>
+
+                <div class="input-card" id="inputCard">
+                    <!-- Step 1: Configuration -->
+                    <div class="input-config active" id="configSection">
+                        <div class="input-header">
+                            <div class="input-icon">⚙️</div>
+                            <span>Step 1: Configuration & Connectivity</span>
+                        </div>
+                        <div class="config-row">
+                            <div class="config-group">
+                                <label for="modelSelect">Model</label>
+                                <select id="modelSelect" class="config-select">
+                                    <option value="gemini/gemini-2.0-flash" selected>Gemini 2.0 Flash (Fast)</option>
+                                    <option value="gemini/gemini-1.5-pro">Gemini 1.5 Pro (Powerful)</option>
+                                    <option value="gemini/gemini-1.5-flash">Gemini 1.5 Flash</option>
+                                </select>
+                            </div>
+                            <div class="config-group">
+                                <label for="projectName">Project Name (Optional)</label>
+                                <input type="text" id="projectName" class="config-input" placeholder="e.g. my-awesome-app">
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <div class="config-group full">
+                                <label for="apiKey">Gemini API Key</label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="apiKey" class="config-input" placeholder="Enter your API Key (optional if set in .env)">
+                                    <button type="button" class="btn-toggle-pass" onclick="togglePassword()">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="config-footer">
+                            <button class="btn-outline" id="verifyBtn" onclick="verifyConfig()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                                Verify & Connect
+                            </button>
+                            <div id="verifyStatus" class="verify-status hidden">
+                                <span class="status-icon">✓</span>
+                                <span class="status-text">Connected</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Prompt (Locked initially) -->
+                    <div class="input-body locked" id="promptSection">
+                        <div class="input-header">
+                            <div class="input-icon">💡</div>
+                            <span>Step 2: Describe your application</span>
+                        </div>
+                        <textarea 
+                            id="appDescription" 
+                            class="app-textarea" 
+                            placeholder="Unlock configuration first to describe your app..."
+                            rows="6"
+                            disabled
+                        ></textarea>
+                        <div class="input-footer">
+                            <div class="input-meta">
+                                <span id="charCount">0</span> karakter
+                            </div>
+                            <button class="btn-primary" id="startBtn" onclick="startProject()" disabled title="Please verify configuration first">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                </svg>
+                                Start Building
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent Cards -->
+                <div class="agent-preview">
+                    <div class="agent-card">
+                        <div class="agent-emoji">🔍</div>
+                        <div class="agent-name">Analyst</div>
+                        <div class="agent-desc">Converts your idea into detailed tech specs</div>
+                    </div>
+                    <div class="agent-card-arrow">→</div>
+                    <div class="agent-card">
+                        <div class="agent-emoji">💻</div>
+                        <div class="agent-name">Developer</div>
+                        <div class="agent-desc">Builds complete production-ready code</div>
+                    </div>
+                    <div class="agent-card-arrow">→</div>
+                    <div class="agent-card">
+                        <div class="agent-emoji">🧪</div>
+                        <div class="agent-name">QA Engineer</div>
+                        <div class="agent-desc">Tests, reviews, and validates quality</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Pipeline Dashboard ─── -->
+        <section class="dashboard-section hidden" id="dashboardSection">
+            <!-- Pipeline Progress -->
+            <div class="pipeline-bar" id="pipelineBar">
+                <div class="pipeline-step" id="step-analysis" data-phase="analysis">
+                    <div class="step-indicator">
+                        <div class="step-icon">🔍</div>
+                        <div class="step-ring"></div>
+                    </div>
+                    <div class="step-label">Analysis</div>
+                    <div class="step-status">Pending</div>
+                </div>
+                <div class="pipeline-connector"></div>
+                <div class="pipeline-step" id="step-development" data-phase="development">
+                    <div class="step-indicator">
+                        <div class="step-icon">💻</div>
+                        <div class="step-ring"></div>
+                    </div>
+                    <div class="step-label">Development</div>
+                    <div class="step-status">Pending</div>
+                </div>
+                <div class="pipeline-connector"></div>
+                <div class="pipeline-step" id="step-qa" data-phase="qa">
+                    <div class="step-indicator">
+                        <div class="step-icon">🧪</div>
+                        <div class="step-ring"></div>
+                    </div>
+                    <div class="step-label">QA Testing</div>
+                    <div class="step-status">Pending</div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Live Logs Panel -->
+                <div class="panel panel-logs" id="logsPanel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="4 17 10 11 4 5"/>
+                                <line x1="12" y1="19" x2="20" y2="19"/>
+                            </svg>
+                            Live Terminal
+                        </div>
+                        <div class="panel-actions">
+                            <button class="btn-icon" onclick="clearLogs()" title="Clear logs">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="log-container" id="logContainer">
+                        <div class="log-entry log-system">
+                            <span class="log-time">--:--:--</span>
+                            <span class="log-text">🤖 Agentic Dev Team initialized. Waiting for pipeline start...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output / File Explorer Panel -->
+                <div class="panel panel-files" id="filesPanel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                            </svg>
+                            Generated Files
+                        </div>
+                        <div class="file-count" id="fileCount">0 files</div>
+                    </div>
+                    <div class="file-tree" id="fileTree">
+                        <div class="file-empty">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                                <polyline points="13 2 13 9 20 9"/>
+                            </svg>
+                            <span>Files will appear here as agents generate code</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Preview Modal -->
+            <div class="code-preview-overlay hidden" id="codePreviewOverlay" onclick="closeCodePreview(event)">
+                <div class="code-preview-modal">
+                    <div class="code-preview-header">
+                        <div class="code-preview-title" id="codePreviewTitle">file.js</div>
+                        <button class="btn-icon" onclick="closeCodePreview()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <pre class="code-preview-content"><code id="codePreviewContent"></code></pre>
+                </div>
+            </div>
+
+            <!-- Completion Banner -->
+            <div class="completion-banner hidden" id="completionBanner">
+                <div class="completion-icon">🎉</div>
+                <div class="completion-text">
+                    <h3>Project Complete!</h3>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ═══ Global Modals ═══ -->
+    <div class="modal-overlay hidden" id="errorModal">
+        <div class="modal-card modal-error">
+            <div class="modal-icon">🚫</div>
+            <h2 class="modal-title">API Quota Exceeded</h2>
+            <p class="modal-message" id="errorMessage">
+                Sepertinya kuota API Gemini Anda telah habis atau Anda terkena limitasi rate. 
+                Silakan tunggu beberapa saat atau ganti API Key Anda.
+            </p>
+            <div class="modal-details" id="errorDetails"></div>
+            <button class="btn-primary" onclick="closeErrorModal()">I Understand</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
