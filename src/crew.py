@@ -25,14 +25,49 @@ logger.setLevel(logging.DEBUG)
 
 
 # ─── LLM Configuration ───────────────────────────────────────────────
-def get_llm(model: str = None, api_key: str = None):
-    """Initialize Gemini LLM via litellm."""
+def get_llm(model: str = None, api_key: str = None, api_base: str = None):
+    """
+    Initialize LLM via litellm.
+
+    Supports two modes:
+    - Gemini (default): model="gemini/gemini-2.0-flash", requires GEMINI_API_KEY
+    - OpenAI-compatible: model="<model-name>", api_base="https://..."
+      The model will be prefixed with 'hosted_vllm/' automatically for litellm routing
+      (native CrewAI provider — no extra litellm install required).
+    """
+    # ── OpenAI-compatible custom endpoint ──
+    if api_base:
+        api_base = api_base.rstrip("/")
+        model = model or "model"
+        # Ensure litellm routes via hosted_vllm (native OpenAI-compatible, no litellm pkg needed)
+        if not model.startswith("hosted_vllm/"):
+            model = model.removeprefix("openai/")  # strip stale openai/ prefix if present
+            model = f"hosted_vllm/{model}"
+        # Custom/tunneled endpoints may not require auth; use "EMPTY" as dummy key
+        api_key = api_key or "EMPTY"
+        # Mimic a browser User-Agent to bypass Cloudflare WAF bot protection.
+        # Python's default httpx/requests UA (e.g. "python-httpx/0.x") gets blocked.
+        return LLM(
+            model=model,
+            api_key=api_key,
+            base_url=api_base,
+            extra_headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (X11; Linux x86_64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/124.0.0.0 Safari/537.36"
+                ),
+                "Accept": "application/json",
+            },
+        )
+
+    # ── Gemini (default) ──
     model = model or "gemini/gemini-2.0-flash"
     api_key = api_key or os.environ.get("GEMINI_API_KEY")
-    
+
     if not api_key:
         raise ValueError("GEMINI_API_KEY not found! Please provide it in the configuration.")
-    
+
     return LLM(
         model=model,
         api_key=api_key,
@@ -61,11 +96,11 @@ class AgenticDevCrew:
     - Web mode (human_input=False): Runs autonomously with WebSocket updates
     """
 
-    def __init__(self, output_dir: str = "output", callback=None, web_mode: bool = False, model: str = None, api_key: str = None):
+    def __init__(self, output_dir: str = "output", callback=None, web_mode: bool = False, model: str = None, api_key: str = None, api_base: str = None):
         self.output_dir = os.path.abspath(output_dir)
         self.callback = callback
         self.web_mode = web_mode
-        self.llm = get_llm(model=model, api_key=api_key)
+        self.llm = get_llm(model=model, api_key=api_key, api_base=api_base)
         self._current_task_index = 0
         self._task_names = ["analysis", "development", "qa"]
         self._task_labels = [

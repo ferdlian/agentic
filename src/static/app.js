@@ -32,6 +32,9 @@ const elements = {
     modelSelect: document.getElementById('modelSelect'),
     projectName: document.getElementById('projectName'),
     apiKey: document.getElementById('apiKey'),
+    apiKeyLabel: document.getElementById('apiKeyLabel'),
+    customApiBase: document.getElementById('customApiBase'),
+    customHostRow: document.getElementById('customHostRow'),
     verifyBtn: document.getElementById('verifyBtn'),
     verifyStatus: document.getElementById('verifyStatus'),
     promptSection: document.getElementById('promptSection'),
@@ -43,10 +46,40 @@ elements.appDescription.addEventListener('input', () => {
     elements.charCount.textContent = elements.appDescription.value.length;
 });
 
+// ═══ Model Change Handler ═════════════════════════════════════════════
+function onModelChange() {
+    const selectedOption = elements.modelSelect.selectedOptions[0];
+    const apiBase = selectedOption?.dataset?.apiBase || '';
+    const isCustom = Boolean(apiBase);
+
+    // Show/hide custom host row
+    elements.customHostRow.style.display = isCustom ? '' : 'none';
+
+    // Auto-fill the custom host URL from data attribute
+    if (isCustom && elements.customApiBase.value === '') {
+        elements.customApiBase.value = apiBase;
+    } else if (!isCustom) {
+        elements.customApiBase.value = '';
+    }
+
+    // Update API key label
+    if (elements.apiKeyLabel) {
+        elements.apiKeyLabel.textContent = isCustom
+            ? 'API Key (optional for custom host)'
+            : 'Gemini API Key';
+    }
+
+    // Update API key placeholder
+    elements.apiKey.placeholder = isCustom
+        ? 'Leave empty if not required'
+        : 'Enter your API Key (optional if set in .env)';
+}
+
 // ═══ Configuration Verification ══════════════════════════════════════
 async function verifyConfig() {
     const model = elements.modelSelect.value;
     const api_key = elements.apiKey.value.trim() || null;
+    const api_base = elements.customApiBase.value.trim() || null;
 
     elements.verifyBtn.disabled = true;
     elements.verifyBtn.innerHTML = '<span class="spinner"></span> Verifying...';
@@ -55,7 +88,7 @@ async function verifyConfig() {
         const response = await fetch('/api/verify-config', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model, api_key }),
+            body: JSON.stringify({ model, api_key, api_base }),
         });
 
         const data = await response.json();
@@ -109,6 +142,7 @@ async function startProject() {
     const model = elements.modelSelect.value;
     const project_name = elements.projectName.value.trim() || null;
     const api_key = elements.apiKey.value.trim() || null;
+    const api_base = elements.customApiBase.value.trim() || null;
 
     // Disable button
     elements.startBtn.disabled = true;
@@ -122,7 +156,8 @@ async function startProject() {
                 description,
                 project_name,
                 model,
-                api_key
+                api_key,
+                api_base
             }),
         });
 

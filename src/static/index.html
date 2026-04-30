@@ -78,10 +78,15 @@
                         <div class="config-row">
                             <div class="config-group">
                                 <label for="modelSelect">Model</label>
-                                <select id="modelSelect" class="config-select">
-                                    <option value="gemini/gemini-2.0-flash" selected>Gemini 2.0 Flash (Fast)</option>
-                                    <option value="gemini/gemini-1.5-pro">Gemini 1.5 Pro (Powerful)</option>
-                                    <option value="gemini/gemini-1.5-flash">Gemini 1.5 Flash</option>
+                                <select id="modelSelect" class="config-select" onchange="onModelChange()">
+                                    <optgroup label="☁️ Google Gemini">
+                                        <option value="gemini/gemini-2.0-flash" selected>Gemini 2.0 Flash (Fast)</option>
+                                        <option value="gemini/gemini-1.5-pro">Gemini 1.5 Pro (Powerful)</option>
+                                        <option value="gemini/gemini-1.5-flash">Gemini 1.5 Flash</option>
+                                    </optgroup>
+                                    <optgroup label="🌐 Custom / Self-Hosted">
+                                        <option value="Qwen3.6-35B-A3B" data-api-base="https://agent.wizgodev.my.id">Qwen3.6-35B-A3B (WizgoDev)</option>
+                                    </optgroup>
                                 </select>
                             </div>
                             <div class="config-group">
@@ -89,9 +94,15 @@
                                 <input type="text" id="projectName" class="config-input" placeholder="e.g. my-awesome-app">
                             </div>
                         </div>
+                        <div class="config-row" id="customHostRow" style="display:none">
+                            <div class="config-group full">
+                                <label for="customApiBase">Custom Host URL</label>
+                                <input type="url" id="customApiBase" class="config-input" placeholder="e.g. https://agent.wizgodev.my.id">
+                            </div>
+                        </div>
                         <div class="config-row">
                             <div class="config-group full">
-                                <label for="apiKey">Gemini API Key</label>
+                                <label for="apiKey" id="apiKeyLabel">Gemini API Key</label>
                                 <div class="password-wrapper">
                                     <input type="password" id="apiKey" class="config-input" placeholder="Enter your API Key (optional if set in .env)">
                                     <button type="button" class="btn-toggle-pass" onclick="togglePassword()">

@@ -37,20 +37,23 @@ class ProjectRequest(BaseModel):
     project_name: Optional[str] = None
     model: Optional[str] = "gemini/gemini-2.0-flash"
     api_key: Optional[str] = None
+    api_base: Optional[str] = None  # Custom OpenAI-compatible host URL
 
 
 class ConfigVerifyRequest(BaseModel):
     model: str
     api_key: Optional[str] = None
+    api_base: Optional[str] = None  # Custom OpenAI-compatible host URL
 
 
 class ProjectState:
-    def __init__(self, project_id: str, description: str, project_name: str, model: str = None, api_key: str = None):
+    def __init__(self, project_id: str, description: str, project_name: str, model: str = None, api_key: str = None, api_base: str = None):
         self.id = project_id
         self.description = description
         self.project_name = project_name
         self.model = model
         self.api_key = api_key
+        self.api_base = api_base
         self.status = "pending"  # pending, running, waiting_approval, completed, failed
         self.current_phase = None  # analysis, development, qa
         self.phases = {
@@ -144,7 +147,7 @@ async def verify_config(request: ConfigVerifyRequest):
         from src.crew import get_llm
         
         # Initialize LLM
-        llm = get_llm(model=request.model, api_key=request.api_key)
+        llm = get_llm(model=request.model, api_key=request.api_key, api_base=request.api_base)
         
         # Perform a minimal "probe" call to check connectivity and quota
         # LiteLLM/CrewAI uses LangChain/LiteLLM under the hood.
@@ -195,7 +198,8 @@ async def create_project(request: ProjectRequest):
         request.description, 
         project_name, 
         model=request.model, 
-        api_key=request.api_key
+        api_key=request.api_key,
+        api_base=request.api_base
     )
     projects[project_id] = state
 
@@ -355,7 +359,8 @@ async def run_pipeline(project_id: str):
             callback=callback,
             web_mode=True,
             model=state.model,
-            api_key=state.api_key
+            api_key=state.api_key,
+            api_base=state.api_base
         )
 
         await broadcast(project_id, {
