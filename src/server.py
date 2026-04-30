@@ -11,6 +11,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
+import yaml
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -137,6 +138,21 @@ async def startup_event():
 async def index():
     """Serve the dashboard."""
     return FileResponse(str(static_dir / "index.html"))
+
+
+@app.get("/api/models")
+async def get_models():
+    """Get the available models from the configuration file."""
+    try:
+        config_path = Path(__file__).parent / "config" / "models.yaml"
+        if not config_path.exists():
+            return JSONResponse({"groups": []})
+        
+        with open(config_path, "r", encoding="utf-8") as f:
+            models_data = yaml.safe_load(f)
+            return JSONResponse(models_data)
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
 
 
 @app.post("/api/verify-config")

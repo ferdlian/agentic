@@ -1,0 +1,17 @@
+groups:
+  - id: "gemini"
+    label: "☁️ Google Gemini"
+    models:
+      - value: "gemini/gemini-2.0-flash"
+        name: "Gemini 2.0 Flash (Fast)"
+        is_default: true
+      - value: "gemini/gemini-1.5-pro"
+        name: "Gemini 1.5 Pro (Powerful)"
+      - value: "gemini/gemini-1.5-flash"
+        name: "Gemini 1.5 Flash"
+  - id: "custom"
+    label: "🌐 Custom / Self-Hosted"
+    models:
+      - value: "Qwen3.6-35B-A3B"
+        name: "Qwen3.6-35B-A3B (WizgoDev)"
+        api_base: "https://agent.wizgodev.my.id"

@@ -46,6 +46,48 @@ elements.appDescription.addEventListener('input', () => {
     elements.charCount.textContent = elements.appDescription.value.length;
 });
 
+// ═══ Dynamic Models ═════════════════════════════════════════════════════
+async function loadModels() {
+    try {
+        const response = await fetch('/api/models');
+        const data = await response.json();
+
+        if (data.groups && data.groups.length > 0) {
+            elements.modelSelect.innerHTML = ''; // Clear placeholder
+
+            data.groups.forEach(group => {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = group.label;
+
+                group.models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.value;
+                    option.textContent = model.name;
+                    
+                    if (model.api_base) {
+                        option.dataset.apiBase = model.api_base;
+                    }
+                    if (model.is_default) {
+                        option.selected = true;
+                    }
+
+                    optgroup.appendChild(option);
+                });
+
+                elements.modelSelect.appendChild(optgroup);
+            });
+            
+            // Trigger change handler to setup UI based on default selection
+            onModelChange();
+        } else {
+            elements.modelSelect.innerHTML = '<option disabled>Failed to load models</option>';
+        }
+    } catch (error) {
+        console.error('Error loading models:', error);
+        elements.modelSelect.innerHTML = '<option disabled>Error loading models</option>';
+    }
+}
+
 // ═══ Model Change Handler ═════════════════════════════════════════════
 function onModelChange() {
     const selectedOption = elements.modelSelect.selectedOptions[0];
@@ -649,3 +691,6 @@ function closeErrorModal() {
 
 console.log('%c🤖 Agentic Dev Team Dashboard', 'font-size: 16px; font-weight: bold; color: #a78bfa;');
 console.log('%cReady to build your next project.', 'color: #8b8b9e;');
+
+// Initialize
+loadModels();
